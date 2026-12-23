@@ -1,0 +1,7 @@
+.vscode/
+build/
+dist/
+*.spec
+__pycache__/
+data.json
+SmartWallet_data.json

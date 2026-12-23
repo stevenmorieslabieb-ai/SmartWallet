@@ -1,10 +1,19 @@
+import json
+from pathlib import Path
+data_path = Path.home() / "SmartWallet_data.json"
 print("=========== Smart Wallet ===========")
-balance = 0
 
-goal = 0
-transaction_history = []
+try:
+    with open(data_path, "r") as file:
+        data = json.load(file)
+
+except FileNotFoundError:
+    data = {"Balance":0, "Goal": 0,"Transaction_history":[]}
+balance = data["Balance"]
+goal = data["Goal"]
+transaction_history = data["Transaction_history"]
 while True:
-    print(f"Balance : {balance}\nGoal:{goal}\nRemaining : {goal-balance}")
+    print(f"Balance : {balance}\nGoal:{goal}\nRemaining : {max(goal-balance,0)}")
     print("""
     [1] Add income
     [2] Add expense
@@ -12,33 +21,64 @@ while True:
     [4] Set goal
     [5] Transaction history
     [6] Exit""")
-
-    choose = int(input("Choose from 1 to 6: \n"))
+    while True :
+        try:
+            choose = int(input("Choose from 1 to 6: \n"))
+            if 1 <= choose <= 6:
+                break
+            else:
+                print("Enter number between 1,6")
+        except ValueError:
+            print("Please enter a valid number")
     if choose == 1 :
-        added_money = int(input("Enter the Amount: "))
+        
+        while True:
+            try:
+                added_money = int(input("Enter the Amount: "))
+                if added_money > 0:
+                    break
+                else:
+                    print("Enter a positive number")
+            except ValueError:
+                print("Enter a positive number ")
         balance += added_money
-        label= input("Enter the reason of income").strip().lower()
+        label= input("Enter the reason of income: ").strip().lower()
         transaction_history.append(["Income",added_money,label])
         print(f"Your balance is Updated to: {balance}")
 
     elif choose == 2 :
-        
-        expensed_money = input("Enter the Amount: ")
-        while not expensed_money.isdigit() :
-            expensed_money = input("Enter the Amount in whole number : ")
-        if (int(expensed_money) <= balance)and (int(expensed_money) > 0):
+        if balance > 0:
+            while True:
+                try:
+                    expensed_money = int(input("Enter the Amount: "))
+                    if expensed_money > 0 and expensed_money <= balance:
+                        break
+                    else:
+                        print("Invalid amount or insufficient balance")
+                except ValueError:
+                    print("Please enter valid number")
             balance -= int(expensed_money)
             print(f"Your balance is Updated to: {balance}")
             label = input("Enter the reason of expense").strip().lower()
             transaction_history.append(["Expense",int(expensed_money),label])
-        else :
-            print("You can't expense this amount")
+        else:
+            print("You don't have money")
+
 
     elif choose == 3 :
         print(f"Your balance is: {balance}")
 
     elif choose == 4 :
-        goal = int(input("Enter Your Goal: "))
+        
+        while True:
+            try:
+                goal = int(input("Enter Your Goal: "))
+                if goal > 0:
+                    break
+                else:
+                    print("Enter a positive number")
+            except ValueError:
+                print("Enter a positive number ")
     elif choose == 5:
         total_income = 0
         total_expense = 0
@@ -50,14 +90,10 @@ while True:
                     total_income += transaction_history[i][1]
                 else:
                     total_expense += transaction_history[i][1]
-                print(f"""Type: {transaction_history[i][0]}\n
-                    Amount: {transaction_history[i][1]}\n
-                    Reason: {transaction_history[i][2]}\n
-                    ----------------""")
-            print(f"""Total Income: {total_income}\n
-                    Total Expense: {total_expense}\n
-                    Current Balance: {total_income - total_expense}\n
-                    ----------------""")
+                print(f"""Type: {transaction_history[i][0]}\nAmount: {transaction_history[i][1]}\nReason: {transaction_history[i][2]}\n----------------""")
+            print(f"""Total Income: {total_income}\nTotal Expense: {total_expense}\nCurrent Balance: {total_income - total_expense}\n----------------""")
+    elif choose == 6:
+        break
 
     question = input("Do you want to make another process? y/n\n").lower().strip()
     while question != "y" and question != "n":
@@ -65,3 +101,11 @@ while True:
     if question == "n":
         print("Thank you 😊")
         break
+
+data = {
+    "Balance":balance,
+    "Goal":goal,
+    "Transaction_history":transaction_history}
+
+with open(data_path, "w") as file:
+    json.dump(data,file)
