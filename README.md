@@ -1,4 +1,5 @@
- SmartWallet
+ SmartWallet   <img width="1279" height="745" alt="image" src="https://github.com/user-attachments/assets/58fac7b9-a071-471b-9971-1d6852a781ad" />
+
 
 1. About
 
